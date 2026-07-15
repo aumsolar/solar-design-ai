@@ -39,3 +39,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# Python
+backend/venv/
+backend/__pycache__/
+backend/**/*.pyc
+backend/**/__pycache__/
+
+# Images generated
+backend/images/
+
+# AI
+backend/models/*.pt
+backend/models/*.pth
+
+# macOS
+.DS_Store
