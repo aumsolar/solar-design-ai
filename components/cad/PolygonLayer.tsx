@@ -3,6 +3,7 @@
 import { Layer, Line, Circle, Text } from "react-konva";
 import { Point } from "./types";
 import { polygonArea, polygonCenter } from "./utils/geometry";
+import { useScaleStore } from "./store/scaleStore";
 
 interface Props {
   points: Point[];
@@ -19,6 +20,18 @@ export default function PolygonLayer({
 
   const area = polygonArea(points);
   const center = polygonCenter(points);
+
+  const calibrated = useScaleStore(
+    (s) => s.calibrated
+  );
+
+  const pixelAreaToMeter = useScaleStore(
+    (s) => s.pixelAreaToMeter
+  );
+
+  const displayArea = calibrated
+    ? pixelAreaToMeter(area)
+    : area;
 
   return (
     <Layer>
@@ -37,9 +50,13 @@ export default function PolygonLayer({
 
       {closed && (
         <Text
-          x={center.x - 35}
+          x={center.x - 40}
           y={center.y - 10}
-          text={`${area.toFixed(0)} px²`}
+          text={
+            calibrated
+              ? `${displayArea.toFixed(2)} m²`
+              : `${displayArea.toFixed(0)} px²`
+          }
           fontSize={18}
           fontStyle="bold"
           fill="#2563eb"
