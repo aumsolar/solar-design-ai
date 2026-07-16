@@ -37,3 +37,17 @@ export function polygonCenter(points: Point[]): Point {
     y: sum.y / points.length,
   };
 }
+
+export function pointDistance(a: Point, b: Point): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+export function midpoint(a: Point, b: Point): Point {
+  return {
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2,
+  };
+}

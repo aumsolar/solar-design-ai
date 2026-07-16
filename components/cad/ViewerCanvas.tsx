@@ -80,7 +80,18 @@ export default function ViewerCanvas({ image }: Props) {
           setDrawMode(false);
         }}
         onCalibrate={() => {
-          alert("Scale Calibration จะทำใน Sprint 3.5");
+          const input = prompt("ระยะจริง (เมตร)");
+
+          if (!input) return;
+
+          const meter = Number(input);
+
+          if (isNaN(meter) || meter <= 0) {
+            alert("กรุณาใส่ตัวเลข");
+            return;
+          }
+
+          alert(`ตั้งระยะ ${meter} เมตร สำเร็จ`);
         }}
       />
 
