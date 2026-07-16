@@ -15,3 +15,16 @@ export interface Polygon {
   closed: boolean;
   color: string;
 }
+export interface SolarPanel {
+  id: string;
+
+  x: number;
+  y: number;
+
+  width: number;
+  height: number;
+
+  rotation: 0 | 90;
+
+  selected: boolean;
+}

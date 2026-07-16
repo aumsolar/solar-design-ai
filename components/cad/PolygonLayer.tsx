@@ -2,7 +2,13 @@
 
 import { Layer, Line, Circle, Text } from "react-konva";
 import { Point } from "./types";
-import { polygonArea, polygonCenter } from "./utils/geometry";
+import {
+  polygonArea,
+  polygonCenter,
+  polygonPerimeter,
+  midpoint,
+  pointDistance,
+} from "./utils/geometry";
 import { useScaleStore } from "./store/scaleStore";
 
 interface Props {
@@ -28,11 +34,29 @@ export default function PolygonLayer({
   const pixelAreaToMeter = useScaleStore(
     (s) => s.pixelAreaToMeter
   );
+  const pixelToMeter = useScaleStore(
+  (s) => s.pixelToMeter
+);
+
+const perimeter = polygonPerimeter(points);
+
+const displayPerimeter = calibrated
+  ? pixelToMeter(perimeter)
+  : perimeter;
 
   const displayArea = calibrated
     ? pixelAreaToMeter(area)
     : area;
+  const edges = points.map((point, index) => {
+  const next = points[(index + 1) % points.length];
 
+  return {
+    center: midpoint(point, next),
+    length: calibrated
+      ? pixelToMeter(pointDistance(point, next))
+      : pointDistance(point, next),
+  };
+});
   return (
     <Layer>
       {points.length > 1 && (
@@ -49,20 +73,48 @@ export default function PolygonLayer({
       )}
 
       {closed && (
-        <Text
-          x={center.x - 40}
-          y={center.y - 10}
-          text={
-            calibrated
-              ? `${displayArea.toFixed(2)} m²`
-              : `${displayArea.toFixed(0)} px²`
-          }
-          fontSize={18}
-          fontStyle="bold"
-          fill="#2563eb"
-        />
-      )}
+  <>
+    <Text
+      x={center.x - 60}
+      y={center.y - 25}
+      text={
+        calibrated
+          ? `${displayArea.toFixed(2)} m²`
+          : `${displayArea.toFixed(0)} px²`
+      }
+      fontSize={18}
+      fontStyle="bold"
+      fill="#2563eb"
+    />
 
+    <Text
+      x={center.x - 60}
+      y={center.y + 2}
+      text={
+        calibrated
+          ? `${displayPerimeter.toFixed(2)} m`
+          : `${displayPerimeter.toFixed(0)} px`
+      }
+      fontSize={15}
+      fill="#16a34a"
+    />
+  </>
+)}
+{closed &&
+  edges.map((edge, index) => (
+    <Text
+      key={`edge-${index}`}
+      x={edge.center.x - 18}
+      y={edge.center.y - 8}
+      text={
+        calibrated
+          ? `${edge.length.toFixed(2)} m`
+          : `${edge.length.toFixed(0)} px`
+      }
+      fontSize={13}
+      fill="#f59e0b"
+    />
+  ))}
       {points.map((point, index) => (
         <Circle
           key={index}

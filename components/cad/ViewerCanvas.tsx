@@ -6,10 +6,12 @@ import useImage from "use-image";
 import ViewerToolbar from "./ViewerToolbar";
 import GridLayer from "./GridLayer";
 import PolygonLayer from "./PolygonLayer";
+import PanelLayer from "./PanelLayer";
 import MouseCoordinates from "./MouseCoordinates";
 
 import { useViewerStore } from "./store/viewerStore";
-
+import { useScaleStore } from "./store/scaleStore";
+import type { SolarPanel } from "./types";
 interface Props {
   image: string;
 }
@@ -36,29 +38,116 @@ export default function ViewerCanvas({ image }: Props) {
   const closePolygon = useViewerStore((s) => s.closePolygon);
   const polygonClosed = useViewerStore((s) => s.polygonClosed);
   const points = useViewerStore((s) => s.points);
+  const panels = useViewerStore(
+  (s) => s.panels
+);
+
+  const setPanels = useViewerStore(
+  (s) => s.setPanels
+);
+  const createDemoPanels = () => {
+  const panelWidth = 113;
+  const panelHeight = 227;
+
+  const gap = 10;
+
+  const cols = 6;
+  const rows = 4;
+
+  const startX = 250;
+  const startY = 150;
+
+  const list: SolarPanel[] = [];
+
+  let id = 1;
+
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      list.push({
+        id: String(id++),
+        x: startX + col * (panelWidth + gap),
+        y: startY + row * (panelHeight + gap),
+        width: panelWidth,
+        height: panelHeight,
+        rotation: 0 as const,
+        selected: false,
+      });
+    }
+  }
+
+  setPanels(list);
+};
 
   const resetView = useViewerStore((s) => s.resetView);
+  const calibrated = useScaleStore(
+  (s) => s.calibrated
+  );
+  const calibrating = useScaleStore(
+  (s) => s.calibrating
+);
 
+const calibrationPoints = useScaleStore(
+  (s) => s.calibrationPoints
+);
+
+const addCalibrationPoint = useScaleStore(
+  (s) => s.addCalibrationPoint
+);
+
+const finishCalibration = useScaleStore(
+  (s) => s.finishCalibration
+);
+
+const startCalibration = useScaleStore(
+  (s) => s.startCalibration
+);
   const WIDTH = 1400;
   const HEIGHT = 850;
 
   const handleClick = (e: any) => {
-    if (!drawMode) return;
-    if (polygonClosed) return;
+  const stage = e.target.getStage();
 
-    const stage = e.target.getStage();
+  if (!stage) return;
 
-    if (!stage) return;
+  const pos = stage.getPointerPosition();
 
-    const pos = stage.getPointerPosition();
+  if (!pos) return;
 
-    if (!pos) return;
-
-    addPoint({
-      x: (pos.x - x) / scale,
-      y: (pos.y - y) / scale,
-    });
+  const point = {
+    x: (pos.x - x) / scale,
+    y: (pos.y - y) / scale,
   };
+
+  if (calibrating) {
+    addCalibrationPoint(point);
+
+    if (calibrationPoints.length === 1) {
+      const input = prompt("ระยะจริง (เมตร)");
+
+      if (!input) return;
+
+      const meter = Number(input);
+
+      if (isNaN(meter) || meter <= 0) {
+        alert("กรุณาใส่ตัวเลข");
+        return;
+      }
+
+      finishCalibration(meter);
+
+      alert("Calibration สำเร็จ");
+    }
+
+    return;
+  }
+
+  if (!drawMode) return;
+  if (polygonClosed) return;
+
+  addPoint(point);
+};
+
+    
 
   return (
     <div className="relative h-full w-full">
@@ -80,19 +169,12 @@ export default function ViewerCanvas({ image }: Props) {
           setDrawMode(false);
         }}
         onCalibrate={() => {
-          const input = prompt("ระยะจริง (เมตร)");
-
-          if (!input) return;
-
-          const meter = Number(input);
-
-          if (isNaN(meter) || meter <= 0) {
-            alert("กรุณาใส่ตัวเลข");
-            return;
-          }
-
-          alert(`ตั้งระยะ ${meter} เมตร สำเร็จ`);
-        }}
+  startCalibration();
+  alert("คลิก 2 จุดบนแบบ แล้วใส่ระยะจริง");
+}}
+        onAutoLayout={() => {
+  createDemoPanels();
+}}
       />
 
       <Stage
@@ -162,6 +244,7 @@ export default function ViewerCanvas({ image }: Props) {
           closed={polygonClosed}
           onPointChange={updatePoint}
         />
+        <PanelLayer panels={panels} />
       </Stage>
 
       <MouseCoordinates x={mouse.x} y={mouse.y} />

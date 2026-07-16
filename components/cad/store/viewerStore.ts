@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { Point } from "../types";
+import { Point, SolarPanel } from "../types";
 
 interface ViewerStore {
   scale: number;
@@ -11,6 +11,7 @@ interface ViewerStore {
   mouse: Point;
 
   points: Point[];
+  panels: SolarPanel[];
 
   polygonClosed: boolean;
 
@@ -29,6 +30,7 @@ interface ViewerStore {
   closePolygon: () => void;
 
   clearPoints: () => void;
+  setPanels: (panels: SolarPanel[]) => void;
 
   resetView: () => void;
 }
@@ -48,6 +50,7 @@ export const useViewerStore = create<ViewerStore>((set) => ({
   },
 
   points: [],
+  panels: [],
 
   polygonClosed: false,
 
@@ -94,7 +97,10 @@ export const useViewerStore = create<ViewerStore>((set) => ({
     set({
       polygonClosed: true,
     }),
-
+  setPanels: (panels) =>
+  set({
+    panels,
+  }),
   clearPoints: () =>
     set({
       points: [],

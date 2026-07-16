@@ -7,6 +7,7 @@ interface Props {
   onReset: () => void;
   onFinish: () => void;
   onCalibrate: () => void;
+  onAutoLayout: () => void;
 }
 
 export default function ViewerToolbar({
@@ -16,6 +17,7 @@ export default function ViewerToolbar({
   onReset,
   onFinish,
   onCalibrate,
+  onAutoLayout,
 }: Props) {
   return (
     <div className="flex items-center gap-3 border-b bg-white p-3">
@@ -41,6 +43,12 @@ export default function ViewerToolbar({
       >
         Calibrate
       </button>
+      <button
+  onClick={onAutoLayout}
+  className="rounded-lg bg-violet-600 px-4 py-2 text-white"
+>
+  Auto Layout
+</button>
 
       <button
         onClick={onClear}

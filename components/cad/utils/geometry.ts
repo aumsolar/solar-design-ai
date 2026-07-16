@@ -51,3 +51,19 @@ export function midpoint(a: Point, b: Point): Point {
     y: (a.y + b.y) / 2,
   };
 }
+export function polygonPerimeter(points: Point[]): number {
+  if (points.length < 2) return 0;
+
+  let length = 0;
+
+  for (let i = 0; i < points.length; i++) {
+    const next = (i + 1) % points.length;
+
+    length += pointDistance(
+      points[i],
+      points[next]
+    );
+  }
+
+  return length;
+}
