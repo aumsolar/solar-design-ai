@@ -12,4 +12,6 @@ export interface ViewerState {
 export interface Polygon {
   id: string;
   points: Point[];
+  closed: boolean;
+  color: string;
 }

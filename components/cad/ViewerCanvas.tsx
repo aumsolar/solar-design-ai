@@ -30,9 +30,12 @@ export default function ViewerCanvas({ image }: Props) {
   const mouse = useViewerStore((s) => s.mouse);
   const setMouse = useViewerStore((s) => s.setMouse);
 
-  const points = useViewerStore((s) => s.points);
   const addPoint = useViewerStore((s) => s.addPoint);
+  const updatePoint = useViewerStore((s) => s.updatePoint);
   const clearPoints = useViewerStore((s) => s.clearPoints);
+  const closePolygon = useViewerStore((s) => s.closePolygon);
+  const polygonClosed = useViewerStore((s) => s.polygonClosed);
+  const points = useViewerStore((s) => s.points);
 
   const resetView = useViewerStore((s) => s.resetView);
 
@@ -41,6 +44,7 @@ export default function ViewerCanvas({ image }: Props) {
 
   const handleClick = (e: any) => {
     if (!drawMode) return;
+    if (polygonClosed) return;
 
     const stage = e.target.getStage();
 
@@ -55,14 +59,29 @@ export default function ViewerCanvas({ image }: Props) {
       y: (pos.y - y) / scale,
     });
   };
-    return (
-    <div className="relative h-full w-full">
 
+  return (
+    <div className="relative h-full w-full">
       <ViewerToolbar
         drawMode={drawMode}
-        onToggleDraw={() => setDrawMode(!drawMode)}
+        onToggleDraw={() => {
+          clearPoints();
+          setDrawMode(!drawMode);
+        }}
         onClear={clearPoints}
         onReset={resetView}
+        onFinish={() => {
+          if (points.length < 3) {
+            alert("Polygon ต้องมีอย่างน้อย 3 จุด");
+            return;
+          }
+
+          closePolygon();
+          setDrawMode(false);
+        }}
+        onCalibrate={() => {
+          alert("Scale Calibration จะทำใน Sprint 3.5");
+        }}
       />
 
       <Stage
@@ -75,10 +94,7 @@ export default function ViewerCanvas({ image }: Props) {
         scaleY={scale}
         onClick={handleClick}
         onDragEnd={(e) => {
-          setPosition(
-            e.target.x(),
-            e.target.y()
-          );
+          setPosition(e.target.x(), e.target.y());
         }}
         onMouseMove={(e) => {
           const stage = e.target.getStage();
@@ -105,18 +121,12 @@ export default function ViewerCanvas({ image }: Props) {
             y: (pointer.y - y) / oldScale,
           };
 
-          const direction =
-            e.evt.deltaY > 0 ? -1 : 1;
+          const direction = e.evt.deltaY > 0 ? -1 : 1;
 
           const newScale =
-            direction > 0
-              ? oldScale * 1.1
-              : oldScale / 1.1;
+            direction > 0 ? oldScale * 1.1 : oldScale / 1.1;
 
-          const clamped = Math.max(
-            0.2,
-            Math.min(newScale, 10)
-          );
+          const clamped = Math.max(0.2, Math.min(newScale, 10));
 
           setScale(clamped);
 
@@ -130,30 +140,20 @@ export default function ViewerCanvas({ image }: Props) {
           border: "1px solid #ddd",
         }}
       >
-        <GridLayer
-          width={4000}
-          height={4000}
-        />
+        <GridLayer width={4000} height={4000} />
 
         <Layer>
-          {img && (
-            <KonvaImage
-              image={img}
-            />
-          )}
+          {img && <KonvaImage image={img} />}
         </Layer>
 
         <PolygonLayer
           points={points}
+          closed={polygonClosed}
+          onPointChange={updatePoint}
         />
-
       </Stage>
 
-      <MouseCoordinates
-        x={mouse.x}
-        y={mouse.y}
-      />
-
+      <MouseCoordinates x={mouse.x} y={mouse.y} />
     </div>
   );
 }

@@ -12,6 +12,8 @@ interface ViewerStore {
 
   points: Point[];
 
+  polygonClosed: boolean;
+
   setScale: (scale: number) => void;
 
   setPosition: (x: number, y: number) => void;
@@ -21,6 +23,10 @@ interface ViewerStore {
   setMouse: (x: number, y: number) => void;
 
   addPoint: (point: Point) => void;
+
+  updatePoint: (index: number, point: Point) => void;
+
+  closePolygon: () => void;
 
   clearPoints: () => void;
 
@@ -42,6 +48,8 @@ export const useViewerStore = create<ViewerStore>((set) => ({
   },
 
   points: [],
+
+  polygonClosed: false,
 
   setScale: (scale) =>
     set({
@@ -72,9 +80,25 @@ export const useViewerStore = create<ViewerStore>((set) => ({
       points: [...state.points, point],
     })),
 
+  updatePoint: (index, point) =>
+    set((state) => {
+      const points = [...state.points];
+      points[index] = point;
+
+      return {
+        points,
+      };
+    }),
+
+  closePolygon: () =>
+    set({
+      polygonClosed: true,
+    }),
+
   clearPoints: () =>
     set({
       points: [],
+      polygonClosed: false,
     }),
 
   resetView: () =>

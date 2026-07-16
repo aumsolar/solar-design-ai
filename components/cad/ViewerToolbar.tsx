@@ -5,6 +5,8 @@ interface Props {
   onToggleDraw: () => void;
   onClear: () => void;
   onReset: () => void;
+  onFinish: () => void;
+  onCalibrate: () => void;
 }
 
 export default function ViewerToolbar({
@@ -12,19 +14,32 @@ export default function ViewerToolbar({
   onToggleDraw,
   onClear,
   onReset,
+  onFinish,
+  onCalibrate,
 }: Props) {
   return (
     <div className="flex items-center gap-3 border-b bg-white p-3">
-
       <button
         onClick={onToggleDraw}
         className={`rounded-lg px-4 py-2 text-white ${
-          drawMode
-            ? "bg-red-600"
-            : "bg-blue-600"
+          drawMode ? "bg-red-600" : "bg-blue-600"
         }`}
       >
         {drawMode ? "Drawing..." : "Draw"}
+      </button>
+
+      <button
+        onClick={onFinish}
+        className="rounded-lg bg-emerald-600 px-4 py-2 text-white"
+      >
+        Finish
+      </button>
+
+      <button
+        onClick={onCalibrate}
+        className="rounded-lg bg-orange-500 px-4 py-2 text-white"
+      >
+        Calibrate
       </button>
 
       <button
@@ -40,7 +55,6 @@ export default function ViewerToolbar({
       >
         Reset
       </button>
-
     </div>
   );
 }
