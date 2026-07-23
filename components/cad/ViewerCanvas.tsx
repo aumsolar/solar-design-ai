@@ -11,7 +11,10 @@ import MouseCoordinates from "./MouseCoordinates";
 
 import { useViewerStore } from "./store/viewerStore";
 import { useScaleStore } from "./store/scaleStore";
+import { isPanelInsidePolygon,} from "./utils/polygon";
 import type { SolarPanel } from "./types";
+import { createPanelGrid } from "./utils/layout";
+import { useEffect } from "react";
 interface Props {
   image: string;
 }
@@ -45,37 +48,45 @@ export default function ViewerCanvas({ image }: Props) {
   const setPanels = useViewerStore(
   (s) => s.setPanels
 );
+  const rotatePanel = useViewerStore(
+  (s) => s.rotatePanel
+);
+  const movePanel = useViewerStore(
+  (s) => s.movePanel
+);
+  const deleteSelectedPanels = useViewerStore(
+  (s) => s.deleteSelectedPanels
+);
+  const togglePanelSelected = useViewerStore(
+  (s) => s.togglePanelSelected
+);
   const createDemoPanels = () => {
-  const panelWidth = 113;
-  const panelHeight = 227;
+  const panels = createPanelGrid({
+    startX: 250,
+    startY: 150,
+    panelWidth: 113,
+    panelHeight: 227,
+    gap: 10,
+    rows: 4,
+    cols: 6,
+  });
 
-  const gap = 10;
-
-  const cols = 6;
-  const rows = 4;
-
-  const startX = 250;
-  const startY = 150;
-
-  const list: SolarPanel[] = [];
-
-  let id = 1;
-
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      list.push({
-        id: String(id++),
-        x: startX + col * (panelWidth + gap),
-        y: startY + row * (panelHeight + gap),
-        width: panelWidth,
-        height: panelHeight,
-        rotation: 0 as const,
-        selected: false,
-      });
-    }
+  if (points.length < 3) {
+    setPanels(panels);
+    return;
   }
 
-  setPanels(list);
+  const filtered = panels.filter((panel) =>
+    isPanelInsidePolygon(
+      panel.x,
+      panel.y,
+      panel.width,
+      panel.height,
+      points
+    )
+  );
+
+  setPanels(filtered);
 };
 
   const resetView = useViewerStore((s) => s.resetView);
@@ -147,7 +158,22 @@ const startCalibration = useScaleStore(
   addPoint(point);
 };
 
-    
+    useEffect(() => {
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Delete") {
+      deleteSelectedPanels();
+    }
+  };
+
+  window.addEventListener("keydown", handleKeyDown);
+
+  return () => {
+    window.removeEventListener(
+      "keydown",
+      handleKeyDown
+    );
+  };
+}, [deleteSelectedPanels]);
 
   return (
     <div className="relative h-full w-full">
@@ -244,7 +270,14 @@ const startCalibration = useScaleStore(
           closed={polygonClosed}
           onPointChange={updatePoint}
         />
-        <PanelLayer panels={panels} />
+        <PanelLayer
+  panels={panels}
+  onPanelClick={(id) => {
+    togglePanelSelected(id);
+    rotatePanel(id);
+  }}
+  onPanelMove={movePanel}
+/>
       </Stage>
 
       <MouseCoordinates x={mouse.x} y={mouse.y} />

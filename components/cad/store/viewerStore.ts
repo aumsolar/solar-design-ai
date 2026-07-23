@@ -11,7 +11,17 @@ interface ViewerStore {
   mouse: Point;
 
   points: Point[];
-  panels: SolarPanel[];
+panels: SolarPanel[];
+
+history: SolarPanel[][];
+historyIndex: number;
+
+selectionBox: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+} | null;
 
   polygonClosed: boolean;
 
@@ -26,13 +36,34 @@ interface ViewerStore {
   addPoint: (point: Point) => void;
 
   updatePoint: (index: number, point: Point) => void;
+  rotatePanel: (id: string) => void;
+  togglePanelSelected: (id: string) => void;
+  movePanel: (
+  id: string,
+  x: number,
+  y: number
+) => void;
+  deleteSelectedPanels: () => void;
 
-  closePolygon: () => void;
+undo: () => void;
+redo: () => void;
+
+closePolygon: () => void;
 
   clearPoints: () => void;
-  setPanels: (panels: SolarPanel[]) => void;
 
-  resetView: () => void;
+setPanels: (panels: SolarPanel[]) => void;
+
+setSelectionBox: (
+  box: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  } | null
+) => void;
+
+resetView: () => void;
 }
 
 export const useViewerStore = create<ViewerStore>((set) => ({
@@ -50,9 +81,14 @@ export const useViewerStore = create<ViewerStore>((set) => ({
   },
 
   points: [],
-  panels: [],
+panels: [],
 
-  polygonClosed: false,
+history: [],
+historyIndex: -1,
+
+selectionBox: null,
+
+polygonClosed: false,
 
   setScale: (scale) =>
     set({
@@ -101,7 +137,66 @@ export const useViewerStore = create<ViewerStore>((set) => ({
   set({
     panels,
   }),
-  clearPoints: () =>
+
+setSelectionBox: (box) =>
+  set({
+    selectionBox: box,
+  }),
+  rotatePanel: (id) =>
+  set((state) => ({
+    panels: state.panels.map((panel) => {
+      if (panel.id !== id) {
+        return panel;
+      }
+
+      return {
+  ...panel,
+  width: panel.height,
+  height: panel.width,
+  rotation: 0,
+};
+    }),
+  })),
+  togglePanelSelected: (id) =>
+  set((state) => ({
+    panels: state.panels.map((panel) => {
+      if (panel.id !== id) {
+        return panel;
+      }
+
+      return {
+        ...panel,
+        selected: !panel.selected,
+      };
+    }),
+  })),
+  movePanel: (id, x, y) =>
+  set((state) => ({
+    panels: state.panels.map((panel) => {
+      if (panel.id !== id) {
+        return panel;
+      }
+
+      return {
+        ...panel,
+        x,
+        y,
+      };
+    }),
+  })),
+
+deleteSelectedPanels: () =>
+  set((state) => ({
+    panels: state.panels.filter(
+      (panel) => !panel.selected
+    ),
+  })),
+
+undo: () => {},
+
+redo: () => {},
+
+clearPoints: () =>
     set({
       points: [],
       polygonClosed: false,
