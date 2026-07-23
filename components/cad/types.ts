@@ -15,6 +15,7 @@ export interface Polygon {
   closed: boolean;
   color: string;
 }
+
 export interface SolarPanel {
   id: string;
 
@@ -28,4 +29,11 @@ export interface SolarPanel {
 
   selected: boolean;
   selecting?: boolean;
+
+  locked?: boolean;
+  hidden?: boolean;
+}
+
+export interface ClipboardData {
+  panels: SolarPanel[];
 }
