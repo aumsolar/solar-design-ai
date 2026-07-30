@@ -14,8 +14,8 @@ def convert_pdf_to_image(pdf_bytes):
 
         page = doc.load_page(i)
 
-        # Thumbnail ขนาดเล็ก โหลดเร็ว
-        pix = page.get_pixmap(dpi=60)
+        # เพิ่มความชัดจาก 60 เป็น 150 DPI
+        pix = page.get_pixmap(dpi=150)
 
         image_path = f"images/page_{i+1}.png"
 

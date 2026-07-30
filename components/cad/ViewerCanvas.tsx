@@ -20,7 +20,7 @@ import MouseCoordinates from "./MouseCoordinates";
 
 import { useViewerStore } from "./store/viewerStore";
 import { useScaleStore } from "./store/scaleStore";
-import type { SolarPanel, Point } from "./types";
+import type { Point } from "./types";
 import { useEffect, useRef, useState } from "react";
 interface Props {
   image: string;
@@ -28,6 +28,10 @@ interface Props {
 
 export default function ViewerCanvas({ image }: Props) {
   const [img] = useImage(image, "anonymous");
+
+  const fontScale = img
+    ? Math.min(3, Math.max(0.5, img.width / 1400))
+    : 1;
 
   const scale = useViewerStore((s) => s.scale);
   const setScale = useViewerStore((s) => s.setScale);
@@ -42,151 +46,120 @@ export default function ViewerCanvas({ image }: Props) {
   const mouse = useViewerStore((s) => s.mouse);
   const setMouse = useViewerStore((s) => s.setMouse);
 
+  const areas = useViewerStore((s) => s.areas);
+  const activeAreaId = useViewerStore((s) => s.activeAreaId);
+  const startNewArea = useViewerStore((s) => s.startNewArea);
+  const setActiveArea = useViewerStore((s) => s.setActiveArea);
+
   const addPoint = useViewerStore((s) => s.addPoint);
   const updatePoint = useViewerStore((s) => s.updatePoint);
-  const removeLastPoint = useViewerStore(
-  (s) => s.removeLastPoint
-);
-  const clearPoints = useViewerStore((s) => s.clearPoints);
+  const removeLastPoint = useViewerStore((s) => s.removeLastPoint);
   const closePolygon = useViewerStore((s) => s.closePolygon);
-  const polygonClosed = useViewerStore((s) => s.polygonClosed);
-  const points = useViewerStore((s) => s.points);
-  const panels = useViewerStore(
-  (s) => s.panels
-);
+  const clearActiveArea = useViewerStore((s) => s.clearActiveArea);
 
-  const selectOnly = useViewerStore(
-  (s) => s.selectOnly
-);
-  const toggleSelectAdd = useViewerStore(
-  (s) => s.toggleSelectAdd
-);
-  const clearSelection = useViewerStore(
-  (s) => s.clearSelection
-);
-  const selectAll = useViewerStore(
-  (s) => s.selectAll
-);
-  const movePanel = useViewerStore(
-  (s) => s.movePanel
-);
+  const selectOnly = useViewerStore((s) => s.selectOnly);
+  const toggleSelectAdd = useViewerStore((s) => s.toggleSelectAdd);
+  const clearSelection = useViewerStore((s) => s.clearSelection);
+  const selectAll = useViewerStore((s) => s.selectAll);
+  const movePanel = useViewerStore((s) => s.movePanel);
   const updatePanelsTransform = useViewerStore(
-  (s) => s.updatePanelsTransform
-);
-  const deleteSelectedPanels = useViewerStore(
-  (s) => s.deleteSelectedPanels
-);
-  const copySelectedPanels = useViewerStore(
-  (s) => s.copySelectedPanels
-);
-  const pasteClipboard = useViewerStore(
-  (s) => s.pasteClipboard
-);
-  const autoLayout = useViewerStore(
-  (s) => s.autoLayout
-);
-  const updateLayout = useViewerStore(
-  (s) => s.updateLayout
-);
-  const layoutRows = useViewerStore(
-  (s) => s.layoutRows
-);
-  const layoutCols = useViewerStore(
-  (s) => s.layoutCols
-);
-  const layoutGapPx = useViewerStore(
-  (s) => s.layoutGapPx
-);
-  const rowChannelFreq = useViewerStore(
-  (s) => s.rowChannelFreq
-);
-  const rowChannelGapPx = useViewerStore(
-  (s) => s.rowChannelGapPx
-);
-  const colChannelFreq = useViewerStore(
-  (s) => s.colChannelFreq
-);
-  const colChannelGapPx = useViewerStore(
-  (s) => s.colChannelGapPx
-);
-  const panelWidthPx = useViewerStore(
-  (s) => s.panelWidthPx
-);
-  const panelHeightPx = useViewerStore(
-  (s) => s.panelHeightPx
-);
-  const gridOriginX = useViewerStore(
-  (s) => s.gridOriginX
-);
-  const gridOriginY = useViewerStore(
-  (s) => s.gridOriginY
-);
-  const undo = useViewerStore(
-  (s) => s.undo
-);
-  const redo = useViewerStore(
-  (s) => s.redo
-);
-
-  const resetView = useViewerStore((s) => s.resetView);
-  const calibrated = useScaleStore(
-  (s) => s.calibrated
+    (s) => s.updatePanelsTransform
   );
-  const calibrating = useScaleStore(
-  (s) => s.calibrating
-);
+  const deleteSelectedPanels = useViewerStore(
+    (s) => s.deleteSelectedPanels
+  );
+  const copySelectedPanels = useViewerStore(
+    (s) => s.copySelectedPanels
+  );
+  const pasteClipboard = useViewerStore((s) => s.pasteClipboard);
+  const autoLayout = useViewerStore((s) => s.autoLayout);
+  const updateLayout = useViewerStore((s) => s.updateLayout);
+  const undo = useViewerStore((s) => s.undo);
+  const redo = useViewerStore((s) => s.redo);
+  const resetView = useViewerStore((s) => s.resetView);
 
-const calibrationPoints = useScaleStore(
-  (s) => s.calibrationPoints
-);
+  const tiltMode = useViewerStore((s) => s.tiltMode);
+  const toggleTiltMode = useViewerStore((s) => s.toggleTiltMode);
+  const cancelTiltMode = useViewerStore((s) => s.cancelTiltMode);
+  const selectTiltEdge = useViewerStore((s) => s.selectTiltEdge);
 
-const addCalibrationPoint = useScaleStore(
-  (s) => s.addCalibrationPoint
-);
+  const calibrated = useScaleStore((s) => s.calibrated);
+  const calibrating = useScaleStore((s) => s.calibrating);
+  const calibrationPoints = useScaleStore((s) => s.calibrationPoints);
+  const addCalibrationPoint = useScaleStore(
+    (s) => s.addCalibrationPoint
+  );
+  const finishCalibration = useScaleStore((s) => s.finishCalibration);
+  const startCalibration = useScaleStore((s) => s.startCalibration);
+  const cancelCalibration = useScaleStore((s) => s.cancelCalibration);
+  const pixelPerMeter = useScaleStore((s) => s.pixelPerMeter);
+  const pixelToMeter = useScaleStore((s) => s.pixelToMeter);
 
-const finishCalibration = useScaleStore(
-  (s) => s.finishCalibration
-);
+  const activeArea =
+    areas.find((a) => a.id === activeAreaId) ?? null;
 
-const startCalibration = useScaleStore(
-  (s) => s.startCalibration
-);
+  const points = activeArea?.points ?? [];
+  const polygonClosed = activeArea?.polygonClosed ?? false;
 
-const cancelCalibration = useScaleStore(
-  (s) => s.cancelCalibration
-);
+  const layoutRows = activeArea?.layoutRows ?? 0;
+  const layoutCols = activeArea?.layoutCols ?? 0;
+  const layoutGapPx = activeArea?.layoutGapPx ?? 0;
+  const rowChannelFreq = activeArea?.rowChannelFreq ?? 0;
+  const rowChannelGapPx = activeArea?.rowChannelGapPx ?? 0;
+  const colChannelFreq = activeArea?.colChannelFreq ?? 0;
+  const colChannelGapPx = activeArea?.colChannelGapPx ?? 0;
 
-const pixelPerMeter = useScaleStore(
-  (s) => s.pixelPerMeter
-);
+  const gapCm =
+    pixelPerMeter > 0 ? (layoutGapPx / pixelPerMeter) * 100 : 0;
 
-const pixelToMeter = useScaleStore(
-  (s) => s.pixelToMeter
-);
+  const rowChannelGapCm =
+    pixelPerMeter > 0
+      ? (rowChannelGapPx / pixelPerMeter) * 100
+      : 0;
 
-const gapCm =
-  pixelPerMeter > 0
-    ? (layoutGapPx / pixelPerMeter) * 100
-    : 0;
+  const colChannelGapCm =
+    pixelPerMeter > 0
+      ? (colChannelGapPx / pixelPerMeter) * 100
+      : 0;
 
-const rowChannelGapCm =
-  pixelPerMeter > 0
-    ? (rowChannelGapPx / pixelPerMeter) * 100
-    : 0;
+  const panelCount = areas.reduce(
+    (sum, area) => sum + area.panels.length,
+    0
+  );
 
-const colChannelGapCm =
-  pixelPerMeter > 0
-    ? (colChannelGapPx / pixelPerMeter) * 100
-    : 0;
-
-const hasSelection = panels.some((panel) => panel.selected);
-
-  const WIDTH = 1400;
-  const HEIGHT = 850;
+  const hasSelection = areas.some((area) =>
+    area.panels.some((panel) => panel.selected)
+  );
 
   const isPanningRef = useRef(false);
   const lastPointerRef = useRef({ x: 0, y: 0 });
   const stageRef = useRef<Konva.Stage>(null);
+  const canvasAreaRef = useRef<HTMLDivElement>(null);
+
+  const [stageSize, setStageSize] = useState({
+    width: 800,
+    height: 600,
+  });
+
+  useEffect(() => {
+    const container = canvasAreaRef.current;
+
+    if (!container) return;
+
+    const updateSize = () => {
+      setStageSize({
+        width: container.clientWidth,
+        height: container.clientHeight,
+      });
+    };
+
+    updateSize();
+
+    const resizeObserver = new ResizeObserver(updateSize);
+    resizeObserver.observe(container);
+
+    return () => resizeObserver.disconnect();
+  }, []);
 
   const [measuring, setMeasuring] = useState(false);
   const [measurePoints, setMeasurePoints] = useState<Point[]>([]);
@@ -288,174 +261,190 @@ const hasSelection = panels.some((panel) => panel.selected);
   };
 
   const handleClick = (e: any) => {
-  if (e.evt.button !== 0) return;
+    if (e.evt.button !== 0) return;
 
-  const stage = e.target.getStage();
+    if (tiltMode) return;
 
-  if (!stage) return;
+    const stage = e.target.getStage();
 
-  const pos = stage.getPointerPosition();
+    if (!stage) return;
 
-  if (!pos) return;
+    const pos = stage.getPointerPosition();
 
-  const point = {
-    x: (pos.x - x) / scale,
-    y: (pos.y - y) / scale,
+    if (!pos) return;
+
+    const point = {
+      x: (pos.x - x) / scale,
+      y: (pos.y - y) / scale,
+    };
+
+    if (calibrating) {
+      addCalibrationPoint(point);
+
+      if (calibrationPoints.length === 1) {
+        setTimeout(() => {
+          const input = prompt("ระยะจริง (เมตร)");
+
+          if (!input) return;
+
+          const meter = Number(input);
+
+          if (isNaN(meter) || meter <= 0) {
+            alert("กรุณาใส่ตัวเลข");
+            return;
+          }
+
+          finishCalibration(meter);
+
+          alert("Calibration สำเร็จ");
+        }, 50);
+      }
+
+      return;
+    }
+
+    if (measuring) {
+      setMeasurePoints((prev) =>
+        prev.length >= 2 ? [point] : [...prev, point]
+      );
+      return;
+    }
+
+    if (drawMode) {
+      if (!activeAreaId) return;
+      if (polygonClosed) return;
+      addPoint(point);
+      return;
+    }
+
+    if (e.target === stage) {
+      clearSelection();
+    }
   };
 
-  if (calibrating) {
-    addCalibrationPoint(point);
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      const isTyping =
+        target.tagName === "INPUT" || target.tagName === "TEXTAREA";
 
-    if (calibrationPoints.length === 1) {
-      setTimeout(() => {
-        const input = prompt("ระยะจริง (เมตร)");
+      if (isTyping) {
+        return;
+      }
 
-        if (!input) return;
+      const isCtrlOrCmd = e.ctrlKey || e.metaKey;
 
-        const meter = Number(input);
+      if (isCtrlOrCmd && e.code === "KeyZ" && drawMode) {
+        e.preventDefault();
+        removeLastPoint();
+        return;
+      }
 
-        if (isNaN(meter) || meter <= 0) {
-          alert("กรุณาใส่ตัวเลข");
+      if (e.key === "Escape") {
+        if (tiltMode) {
+          cancelTiltMode();
           return;
         }
 
-        finishCalibration(meter);
+        if (calibrating) {
+          cancelCalibration();
+          return;
+        }
 
-        alert("Calibration สำเร็จ");
-      }, 50);
-    }
+        if (measuring) {
+          setMeasuring(false);
+          setMeasurePoints([]);
+          return;
+        }
 
-    return;
-  }
-
-  if (measuring) {
-    setMeasurePoints((prev) =>
-      prev.length >= 2 ? [point] : [...prev, point]
-    );
-    return;
-  }
-
-  if (drawMode) {
-    if (polygonClosed) return;
-    addPoint(point);
-    return;
-  }
-
-  if (e.target === stage) {
-    clearSelection();
-  }
-};
-
-    useEffect(() => {
-  const handleKeyDown = (e: KeyboardEvent) => {
-    const target = e.target as HTMLElement;
-    const isTyping =
-      target.tagName === "INPUT" ||
-      target.tagName === "TEXTAREA";
-
-    if (isTyping) {
-      return;
-    }
-
-    const isCtrlOrCmd = e.ctrlKey || e.metaKey;
-
-    if (isCtrlOrCmd && e.code === "KeyZ" && drawMode) {
-      e.preventDefault();
-      removeLastPoint();
-      return;
-    }
-
-    if (e.key === "Escape") {
-      if (calibrating) {
-        cancelCalibration();
+        clearSelection();
         return;
       }
 
-      if (measuring) {
-        setMeasuring(false);
-        setMeasurePoints([]);
+      if (e.key === "Delete") {
+        deleteSelectedPanels();
         return;
       }
 
-      clearSelection();
-      return;
-    }
+      if (isCtrlOrCmd && e.code === "KeyA") {
+        e.preventDefault();
+        selectAll();
+        return;
+      }
 
-    if (e.key === "Delete") {
-      deleteSelectedPanels();
-      return;
-    }
+      if (isCtrlOrCmd && e.code === "KeyC") {
+        e.preventDefault();
+        copySelectedPanels();
+        return;
+      }
 
-    if (isCtrlOrCmd && e.code === "KeyA") {
-      e.preventDefault();
-      selectAll();
-      return;
-    }
+      if (isCtrlOrCmd && e.code === "KeyV") {
+        e.preventDefault();
+        pasteClipboard();
+        return;
+      }
 
-    if (isCtrlOrCmd && e.code === "KeyC") {
-      e.preventDefault();
-      copySelectedPanels();
-      return;
-    }
+      if (isCtrlOrCmd && e.code === "KeyZ") {
+        e.preventDefault();
 
-    if (isCtrlOrCmd && e.code === "KeyV") {
-      e.preventDefault();
-      pasteClipboard();
-      return;
-    }
+        if (e.shiftKey) {
+          redo();
+        } else {
+          undo();
+        }
 
-    if (isCtrlOrCmd && e.code === "KeyZ") {
-      e.preventDefault();
+        return;
+      }
 
-      if (e.shiftKey) {
+      if (isCtrlOrCmd && e.code === "KeyY") {
+        e.preventDefault();
         redo();
-      } else {
-        undo();
       }
+    };
 
-      return;
-    }
+    window.addEventListener("keydown", handleKeyDown);
 
-    if (isCtrlOrCmd && e.code === "KeyY") {
-      e.preventDefault();
-      redo();
-    }
-  };
-
-  window.addEventListener("keydown", handleKeyDown);
-
-  return () => {
-    window.removeEventListener(
-      "keydown",
-      handleKeyDown
-    );
-  };
-}, [
-  deleteSelectedPanels,
-  undo,
-  redo,
-  selectAll,
-  copySelectedPanels,
-  pasteClipboard,
-  clearSelection,
-  removeLastPoint,
-  drawMode,
-  measuring,
-  calibrating,
-  cancelCalibration,
-]);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [
+    deleteSelectedPanels,
+    undo,
+    redo,
+    selectAll,
+    copySelectedPanels,
+    pasteClipboard,
+    clearSelection,
+    removeLastPoint,
+    drawMode,
+    measuring,
+    calibrating,
+    cancelCalibration,
+    tiltMode,
+    cancelTiltMode,
+  ]);
 
   return (
-    <div className="relative h-full w-full">
+    <div className="flex h-full w-full flex-col">
       <ViewerToolbar
         drawMode={drawMode}
         onToggleDraw={() => {
           setMeasuring(false);
           setMeasurePoints([]);
-          clearPoints();
+          cancelTiltMode();
           setDrawMode(!drawMode);
         }}
-        onClear={clearPoints}
+        onStartNewArea={() => {
+          setMeasuring(false);
+          setMeasurePoints([]);
+          cancelTiltMode();
+          startNewArea();
+        }}
+        onClear={() => {
+          setDrawMode(false);
+          cancelTiltMode();
+          clearActiveArea();
+        }}
         onReset={resetView}
         onFinish={() => {
           if (points.length < 3) {
@@ -467,52 +456,67 @@ const hasSelection = panels.some((panel) => panel.selected);
           setDrawMode(false);
         }}
         onCalibrate={() => {
-  setMeasuring(false);
-  setMeasurePoints([]);
-  startCalibration();
-  alert("คลิก 2 จุดบนแบบ แล้วใส่ระยะจริง");
-}}
+          setMeasuring(false);
+          setMeasurePoints([]);
+          cancelTiltMode();
+          startCalibration();
+          alert("คลิก 2 จุดบนแบบ แล้วใส่ระยะจริง");
+        }}
         measuring={measuring}
         onToggleMeasure={() => {
-  setDrawMode(false);
-  setMeasuring((prev) => !prev);
-  setMeasurePoints([]);
-}}
+          setDrawMode(false);
+          cancelTiltMode();
+          setMeasuring((prev) => !prev);
+          setMeasurePoints([]);
+        }}
+        tiltMode={tiltMode}
+        onToggleTilt={() => {
+          setDrawMode(false);
+          setMeasuring(false);
+          setMeasurePoints([]);
+          cancelCalibration();
+          toggleTiltMode();
+        }}
+        areaHasTilt={activeArea?.hasTilt ?? false}
+        areaTiltAngle={activeArea?.tiltAngleDeg ?? 0}
         onSaveImage={handleSaveImage}
         onCopyImage={handleCopyImage}
         onAutoLayout={(panelWidthMeter, panelHeightMeter) => {
-  if (points.length < 3) {
-    alert("กรุณาวาดพื้นที่ (polygon) อย่างน้อย 3 จุดก่อน Auto Layout");
-    return;
-  }
+          if (!activeAreaId) {
+            alert('กรุณากด "พื้นที่ใหม่" แล้ววาดพื้นที่ก่อน');
+            return;
+          }
 
-  const GAP_METER = 0.02;
+          if (points.length < 3) {
+            alert(
+              "กรุณาวาดพื้นที่ (polygon) อย่างน้อย 3 จุดก่อน Auto Layout"
+            );
+            return;
+          }
 
-  autoLayout(
-    panelWidthMeter * pixelPerMeter,
-    panelHeightMeter * pixelPerMeter,
-    GAP_METER * pixelPerMeter
-  );
-}}
+          const GAP_METER = 0.02;
+
+          autoLayout(panelWidthMeter, panelHeightMeter, GAP_METER);
+        }}
         onUpdateLayout={(
-  rows,
-  cols,
-  gapCmInput,
-  rowFreqInput,
-  rowChannelCmInput,
-  colFreqInput,
-  colChannelCmInput
-) => {
-  updateLayout(
-    rows,
-    cols,
-    (gapCmInput / 100) * pixelPerMeter,
-    rowFreqInput,
-    (rowChannelCmInput / 100) * pixelPerMeter,
-    colFreqInput,
-    (colChannelCmInput / 100) * pixelPerMeter
-  );
-}}
+          rows,
+          cols,
+          gapCmInput,
+          rowFreqInput,
+          rowChannelCmInput,
+          colFreqInput,
+          colChannelCmInput
+        ) => {
+          updateLayout(
+            rows,
+            cols,
+            gapCmInput,
+            rowFreqInput,
+            rowChannelCmInput,
+            colFreqInput,
+            colChannelCmInput
+          );
+        }}
         onUndo={undo}
         onRedo={redo}
         onSelectAll={selectAll}
@@ -524,204 +528,236 @@ const hasSelection = panels.some((panel) => panel.selected);
         rowChannelGapCm={rowChannelGapCm}
         colChannelFreq={colChannelFreq}
         colChannelGapCm={colChannelGapCm}
-        panelCount={panels.length}
+        panelCount={panelCount}
+        hasActiveArea={!!activeAreaId}
+        areaIndex={
+          activeAreaId
+            ? areas.findIndex((a) => a.id === activeAreaId) + 1
+            : 0
+        }
+        areaTotal={areas.length}
+        activeAreaPanelCount={activeArea?.panels.length ?? 0}
       />
 
-      <Stage
-        ref={stageRef}
-        width={WIDTH}
-        height={HEIGHT}
-        draggable={!drawMode && !hasSelection}
-        x={x}
-        y={y}
-        scaleX={scale}
-        scaleY={scale}
-        onClick={handleClick}
-        onMouseDown={(e) => {
-          if (e.evt.button === 1) {
-            e.evt.preventDefault();
-            isPanningRef.current = true;
-            lastPointerRef.current = {
-              x: e.evt.clientX,
-              y: e.evt.clientY,
-            };
-          }
-        }}
-        onMouseUp={(e) => {
-          if (e.evt.button === 1) {
-            isPanningRef.current = false;
-          }
-        }}
-        onDragEnd={(e) => {
-          const stage = e.target.getStage();
-
-          if (!stage) return;
-
-          if (e.target !== stage) return;
-
-          setPosition(e.target.x(), e.target.y());
-        }}
-        onMouseMove={(e) => {
-          const stage = e.target.getStage();
-
-          if (!stage) return;
-
-          if (isPanningRef.current) {
-            const dx = e.evt.clientX - lastPointerRef.current.x;
-            const dy = e.evt.clientY - lastPointerRef.current.y;
-
-            lastPointerRef.current = {
-              x: e.evt.clientX,
-              y: e.evt.clientY,
-            };
-
-            setPosition(x + dx, y + dy);
-          }
-
-          const pos = stage.getPointerPosition();
-
-          if (!pos) return;
-
-          setMouse(pos.x, pos.y);
-        }}
-        onWheel={(e) => {
-          e.evt.preventDefault();
-
-          const oldScale = scale;
-
-          const pointer = e.target.getStage()?.getPointerPosition();
-
-          if (!pointer) return;
-
-          const mousePointTo = {
-            x: (pointer.x - x) / oldScale,
-            y: (pointer.y - y) / oldScale,
-          };
-
-          const direction = e.evt.deltaY > 0 ? -1 : 1;
-
-          const newScale =
-            direction > 0 ? oldScale * 1.1 : oldScale / 1.1;
-
-          const clamped = Math.max(0.2, Math.min(newScale, 10));
-
-          setScale(clamped);
-
-          setPosition(
-            pointer.x - mousePointTo.x * clamped,
-            pointer.y - mousePointTo.y * clamped
-          );
-        }}
-        style={{
-          background: "#f8fafc",
-          border: "1px solid #ddd",
-        }}
+      <div
+        ref={canvasAreaRef}
+        className="relative flex-1 overflow-hidden"
       >
-        <GridLayer width={4000} height={4000} />
+        <Stage
+          ref={stageRef}
+          width={stageSize.width}
+          height={stageSize.height}
+          draggable={!drawMode && !hasSelection && !tiltMode}
+          x={x}
+          y={y}
+          scaleX={scale}
+          scaleY={scale}
+          onClick={handleClick}
+          onMouseDown={(e) => {
+            if (e.evt.button === 1) {
+              e.evt.preventDefault();
+              isPanningRef.current = true;
+              lastPointerRef.current = {
+                x: e.evt.clientX,
+                y: e.evt.clientY,
+              };
+            }
+          }}
+          onMouseUp={(e) => {
+            if (e.evt.button === 1) {
+              isPanningRef.current = false;
+            }
+          }}
+          onDragEnd={(e) => {
+            const stage = e.target.getStage();
 
-        <Layer>
-          {img && <KonvaImage image={img} />}
-        </Layer>
+            if (!stage) return;
 
-        <PolygonLayer
-          points={points}
-          closed={polygonClosed}
-          onPointChange={updatePoint}
-        />
-        <PanelLayer
-  panels={panels}
-  gapPx={layoutGapPx}
-  panelWidthPx={panelWidthPx}
-  panelHeightPx={panelHeightPx}
-  gridOriginX={gridOriginX}
-  gridOriginY={gridOriginY}
-  onPanelClick={(id, shiftKey) => {
-    if (shiftKey) {
-      toggleSelectAdd(id);
-    } else {
-      selectOnly(id);
-    }
-  }}
-  onPanelMove={movePanel}
-  onPanelsTransformEnd={updatePanelsTransform}
-/>
+            if (e.target !== stage) return;
 
-        <CalibrationLayer
-          points={calibrating ? calibrationPoints : []}
-        />
+            setPosition(e.target.x(), e.target.y());
+          }}
+          onMouseMove={(e) => {
+            const stage = e.target.getStage();
 
-        <Layer>
-          {measurePoints.length >= 1 && (
-            <Circle
-              x={measurePoints[0].x}
-              y={measurePoints[0].y}
-              radius={2.5}
-              fill="#db2777"
-              stroke="white"
-              strokeWidth={0.75}
-              listening={false}
+            if (!stage) return;
+
+            if (isPanningRef.current) {
+              const dx = e.evt.clientX - lastPointerRef.current.x;
+              const dy = e.evt.clientY - lastPointerRef.current.y;
+
+              lastPointerRef.current = {
+                x: e.evt.clientX,
+                y: e.evt.clientY,
+              };
+
+              setPosition(x + dx, y + dy);
+            }
+
+            const pos = stage.getPointerPosition();
+
+            if (!pos) return;
+
+            setMouse(pos.x, pos.y);
+          }}
+          onWheel={(e) => {
+            e.evt.preventDefault();
+
+            const oldScale = scale;
+
+            const pointer = e.target.getStage()?.getPointerPosition();
+
+            if (!pointer) return;
+
+            const mousePointTo = {
+              x: (pointer.x - x) / oldScale,
+              y: (pointer.y - y) / oldScale,
+            };
+
+            const direction = e.evt.deltaY > 0 ? -1 : 1;
+
+            const newScale =
+              direction > 0 ? oldScale * 1.1 : oldScale / 1.1;
+
+            const clamped = Math.max(0.2, Math.min(newScale, 10));
+
+            setScale(clamped);
+
+            setPosition(
+              pointer.x - mousePointTo.x * clamped,
+              pointer.y - mousePointTo.y * clamped
+            );
+          }}
+          style={{
+            background: "#f8fafc",
+          }}
+        >
+          <GridLayer width={4000} height={4000} />
+
+          <Layer>{img && <KonvaImage image={img} />}</Layer>
+
+          {areas.map((area) => (
+            <PolygonLayer
+              key={`polygon-${area.id}`}
+              points={area.points}
+              closed={area.polygonClosed}
+              active={area.id === activeAreaId}
+              onPointChange={(index, point) => {
+                if (area.id !== activeAreaId) return;
+                updatePoint(index, point);
+              }}
+              onActivate={() => setActiveArea(area.id)}
+              tiltMode={tiltMode}
+              fontScale={fontScale}
+              hasTilt={area.hasTilt}
+              tiltReferenceEdgeIndex={area.tiltReferenceEdgeIndex}
+              tiltAngleDeg={area.tiltAngleDeg}
+              onEdgeClick={(edgeIndex) =>
+                selectTiltEdge(area.id, edgeIndex)
+              }
             />
-          )}
+          ))}
 
-          {measurePoints.length === 2 && (
-            <>
-              <Line
-                points={[
-                  measurePoints[0].x,
-                  measurePoints[0].y,
-                  measurePoints[1].x,
-                  measurePoints[1].y,
-                ]}
-                stroke="#db2777"
-                strokeWidth={1}
-                dash={[5, 3]}
-                listening={false}
-              />
+          {areas.map((area) => (
+            <PanelLayer
+              key={`panels-${area.id}`}
+              panels={area.panels}
+              gapPx={area.layoutGapPx}
+              panelWidthPx={area.panelWidthPx}
+              panelHeightPx={area.panelHeightPx}
+              gridOriginX={area.gridOriginX}
+              gridOriginY={area.gridOriginY}
+              onPanelClick={(id, shiftKey) => {
+                if (shiftKey) {
+                  toggleSelectAdd(id);
+                } else {
+                  selectOnly(id);
+                }
+              }}
+              onPanelMove={movePanel}
+              onPanelsTransformEnd={updatePanelsTransform}
+            />
+          ))}
 
+          <CalibrationLayer
+            points={calibrating ? calibrationPoints : []}
+            fontScale={fontScale}
+          />
+
+          <Layer>
+            {measurePoints.length >= 1 && (
               <Circle
-                x={measurePoints[1].x}
-                y={measurePoints[1].y}
+                x={measurePoints[0].x}
+                y={measurePoints[0].y}
                 radius={2.5}
                 fill="#db2777"
                 stroke="white"
                 strokeWidth={0.75}
-                draggable
-                onClick={(e) => {
-                  e.cancelBubble = true;
-                }}
-                onDragStart={(e) => {
-                  e.cancelBubble = true;
-                }}
-                onDragMove={(e) => {
-                  e.cancelBubble = true;
-
-                  setMeasurePoints((prev) => [
-                    prev[0],
-                    { x: e.target.x(), y: e.target.y() },
-                  ]);
-                }}
-                onDragEnd={(e) => {
-                  e.cancelBubble = true;
-                }}
+                listening={false}
               />
-            </>
-          )}
+            )}
 
-          {measureMidpoint && (
-            <Text
-              x={measureMidpoint.x - 30}
-              y={measureMidpoint.y - 18}
-              text={measureDistanceDisplay}
-              fontSize={13}
-              fontStyle="bold"
-              fill="#db2777"
-              listening={false}
-            />
-          )}
-        </Layer>
-      </Stage>
+            {measurePoints.length === 2 && (
+              <>
+                <Line
+                  points={[
+                    measurePoints[0].x,
+                    measurePoints[0].y,
+                    measurePoints[1].x,
+                    measurePoints[1].y,
+                  ]}
+                  stroke="#db2777"
+                  strokeWidth={1}
+                  dash={[5, 3]}
+                  listening={false}
+                />
 
-      <MouseCoordinates x={mouse.x} y={mouse.y} />
+                <Circle
+                  x={measurePoints[1].x}
+                  y={measurePoints[1].y}
+                  radius={2.5}
+                  fill="#db2777"
+                  stroke="white"
+                  strokeWidth={0.75}
+                  draggable
+                  onClick={(e) => {
+                    e.cancelBubble = true;
+                  }}
+                  onDragStart={(e) => {
+                    e.cancelBubble = true;
+                  }}
+                  onDragMove={(e) => {
+                    e.cancelBubble = true;
+
+                    setMeasurePoints((prev) => [
+                      prev[0],
+                      { x: e.target.x(), y: e.target.y() },
+                    ]);
+                  }}
+                  onDragEnd={(e) => {
+                    e.cancelBubble = true;
+                  }}
+                />
+              </>
+            )}
+
+            {measureMidpoint && (
+              <Text
+                x={measureMidpoint.x - 30}
+                y={measureMidpoint.y - 18}
+                text={measureDistanceDisplay}
+                fontSize={13 * fontScale}
+                fontFamily="IBM Plex Mono"
+                fontStyle="bold"
+                fill="#db2777"
+                listening={false}
+              />
+            )}
+          </Layer>
+        </Stage>
+
+        <MouseCoordinates x={mouse.x} y={mouse.y} />
+      </div>
     </div>
   );
 }

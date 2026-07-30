@@ -74,11 +74,16 @@ export default function UploadBox() {
     <section className="w-full p-4">
 
       {/* Upload */}
-      <div className="rounded-xl bg-white p-6 shadow-lg">
+      <div className="rounded-lg border border-cream-line bg-surface p-6 shadow-sm">
 
-        <h2 className="mb-6 text-3xl font-bold">
-          Upload Floor Plan
-        </h2>
+        <div className="mb-6 flex items-baseline gap-3 border-b border-cream-line pb-4">
+          <h2 className="text-2xl font-semibold text-ink">
+            อัปโหลดแบบแปลน
+          </h2>
+          <span className="font-mono text-xs uppercase tracking-wide text-ink-muted">
+            Upload Floor Plan
+          </span>
+        </div>
 
         <UploadPanel
           fileName={fileName}
@@ -86,7 +91,7 @@ export default function UploadBox() {
         />
 
         {errorMessage && (
-          <div className="mt-4 rounded-lg border border-red-300 bg-red-50 p-4 text-red-700">
+          <div className="mt-4 rounded-md border border-danger/30 bg-danger-100 p-4 text-sm text-danger">
             {errorMessage}
           </div>
         )}
@@ -96,7 +101,7 @@ export default function UploadBox() {
       {/* Viewer */}
       {images.length > 0 && (
 
-        <div className="mt-6 flex h-[85vh] gap-4">
+        <div className="mt-6 flex h-[130vh] gap-4">
 
           {/* Sidebar */}
 
@@ -108,17 +113,17 @@ export default function UploadBox() {
 
           {/* Viewer */}
 
-          <div className="flex flex-1 flex-col rounded-xl border bg-white shadow">
+          <div className="flex min-w-0 flex-1 flex-col rounded-lg border border-cream-line bg-surface shadow-sm">
 
-            <div className="border-b bg-gray-50 px-5 py-3">
+            <div className="border-b border-cream-line bg-cream px-5 py-3">
 
-              <h3 className="text-xl font-bold">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-ink">
                 Drawing Viewer
               </h3>
 
             </div>
 
-            <div className="flex-1 overflow-hidden bg-gray-200">
+            <div className="flex-1 overflow-hidden bg-cream">
 
               {selectedImage && (
                 <DrawingViewer image={selectedImage} />

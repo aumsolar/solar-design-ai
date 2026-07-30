@@ -124,3 +124,54 @@ export function isPanelInsidePolygonWithMargin(
     return isInside && distance >= marginPx;
   });
 }
+
+// สำหรับแผงที่หมุน (ใช้กับพื้นที่ที่ตั้งมุมเอียงเท่านั้น) —
+// คำนวณมุมทั้ง 4 ของแผงตามการหมุนจริง แล้วเช็คว่าอยู่ใน polygon ครบทุกมุม
+export function getRotatedPanelCorners(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  rotationDeg: number
+): Point[] {
+  const centerX = x + width / 2;
+  const centerY = y + height / 2;
+
+  const rad = (rotationDeg * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+
+  const halfW = width / 2;
+  const halfH = height / 2;
+
+  const localCorners: Point[] = [
+    { x: -halfW, y: -halfH },
+    { x: halfW, y: -halfH },
+    { x: halfW, y: halfH },
+    { x: -halfW, y: halfH },
+  ];
+
+  return localCorners.map((corner) => ({
+    x: centerX + corner.x * cos - corner.y * sin,
+    y: centerY + corner.x * sin + corner.y * cos,
+  }));
+}
+
+export function isRotatedPanelInsidePolygon(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  rotationDeg: number,
+  polygon: Point[]
+): boolean {
+  const corners = getRotatedPanelCorners(
+    x,
+    y,
+    width,
+    height,
+    rotationDeg
+  );
+
+  return corners.every((corner) => isPointInPolygon(corner, polygon));
+}

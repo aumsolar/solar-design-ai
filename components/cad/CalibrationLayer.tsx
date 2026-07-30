@@ -6,12 +6,16 @@ import { midpoint } from "./utils/geometry";
 
 interface Props {
   points: Point[];
+  fontScale?: number;
 }
 
 export default function CalibrationLayer({
   points,
+  fontScale = 1,
 }: Props) {
   if (points.length === 0) return <Layer />;
+
+  const labelFontSize = 13 * fontScale;
 
   return (
     <Layer>
@@ -24,18 +28,19 @@ export default function CalibrationLayer({
               points[1].x,
               points[1].y,
             ]}
-            stroke="#f59e0b"
+            stroke="#0bc6f5"
             strokeWidth={1}
             dash={[6, 4]}
           />
 
           <Text
-            x={midpoint(points[0], points[1]).x - 40}
-            y={midpoint(points[0], points[1]).y - 20}
+            x={midpoint(points[0], points[1]).x - labelFontSize * 3}
+            y={midpoint(points[0], points[1]).y - labelFontSize * 1.5}
             text="Calibration"
-            fontSize={13}
+            fontSize={labelFontSize}
+            fontFamily="IBM Plex Mono"
             fontStyle="bold"
-            fill="#f59e0b"
+            fill="#008cff"
           />
         </>
       )}
@@ -46,7 +51,7 @@ export default function CalibrationLayer({
           x={point.x}
           y={point.y}
           radius={3}
-          fill="#f59e0b"
+          fill="#0b0bf5"
           stroke="white"
           strokeWidth={0.75}
         />
