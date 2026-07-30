@@ -8,10 +8,15 @@ from fastapi.staticfiles import StaticFiles
 from services.pdf_service import convert_pdf_to_image, save_uploaded_image
 app = FastAPI()
 app.mount("/images", StaticFiles(directory="images"), name="images")
-# อนุญาตให้ Frontend เรียก API
+
+# อ่านรายชื่อ origin ที่อนุญาตจาก environment variable
+# ใส่หลาย origin คั่นด้วย comma ได้ เช่น "http://localhost:3000,https://myapp.vercel.app"
+allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000")
+allowed_origins = [origin.strip() for origin in allowed_origins_env.split(",")]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

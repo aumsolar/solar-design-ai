@@ -6,6 +6,9 @@ import DrawingViewer from "./cad/DrawingViewer";
 import UploadPanel from "./upload/UploadPanel";
 import ThumbnailSidebar from "./sidebar/ThumbnailSidebar";
 
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
 export default function UploadBox() {
   const [fileName, setFileName] = useState("");
   const [images, setImages] = useState<string[]>([]);
@@ -28,7 +31,7 @@ export default function UploadBox() {
     try {
       console.log("เริ่มอัปโหลดไฟล์:", file.name);
 
-      const response = await fetch("http://127.0.0.1:8000/upload", {
+      const response = await fetch(`${API_URL}/upload`, {
         method: "POST",
         body: formData,
       });
@@ -49,7 +52,7 @@ export default function UploadBox() {
       console.log("ผลลัพธ์จาก backend:", result);
 
       const imageList = result.images.map(
-        (img: string) => "http://127.0.0.1:8000/" + img
+        (img: string) => `${API_URL}/` + img
       );
 
       setImages(imageList);
