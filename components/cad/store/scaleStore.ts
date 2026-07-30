@@ -16,6 +16,8 @@ interface ScaleStore {
 
   finishCalibration: (realDistance: number) => void;
 
+  cancelCalibration: () => void;
+
   pixelToMeter: (pixel: number) => number;
 
   pixelAreaToMeter: (pixelArea: number) => number;
@@ -63,6 +65,12 @@ export const useScaleStore = create<ScaleStore>((set, get) => ({
       calibrating: false,
     });
   },
+
+  cancelCalibration: () =>
+    set({
+      calibrating: false,
+      calibrationPoints: [],
+    }),
 
   pixelToMeter: (pixel) => {
     return pixel / get().pixelPerMeter;

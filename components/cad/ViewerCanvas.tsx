@@ -151,6 +151,10 @@ const startCalibration = useScaleStore(
   (s) => s.startCalibration
 );
 
+const cancelCalibration = useScaleStore(
+  (s) => s.cancelCalibration
+);
+
 const pixelPerMeter = useScaleStore(
   (s) => s.pixelPerMeter
 );
@@ -359,6 +363,11 @@ const hasSelection = panels.some((panel) => panel.selected);
     }
 
     if (e.key === "Escape") {
+      if (calibrating) {
+        cancelCalibration();
+        return;
+      }
+
       if (measuring) {
         setMeasuring(false);
         setMeasurePoints([]);
@@ -429,6 +438,8 @@ const hasSelection = panels.some((panel) => panel.selected);
   removeLastPoint,
   drawMode,
   measuring,
+  calibrating,
+  cancelCalibration,
 ]);
 
   return (
