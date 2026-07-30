@@ -29,3 +29,18 @@ def convert_pdf_to_image(pdf_bytes):
         "page_height": doc[0].rect.height,
         "images": image_list
     }
+
+
+def save_uploaded_image(image_bytes, extension):
+
+    os.makedirs("images", exist_ok=True)
+
+    image_path = f"images/page_1{extension}"
+
+    with open(image_path, "wb") as f:
+        f.write(image_bytes)
+
+    return {
+        "pages": 1,
+        "images": [image_path]
+    }

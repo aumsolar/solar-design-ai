@@ -63,11 +63,11 @@ const displayPerimeter = calibrated
         <Line
           points={linePoints}
           stroke="#ef4444"
-          strokeWidth={3}
+          strokeWidth={1.5}
           lineCap="round"
           lineJoin="round"
           closed={closed}
-          fill={closed ? "rgba(239,68,68,0.15)" : undefined}
+          fill={closed ? "rgba(239,68,68,0.05)" : undefined}
           listening={false}
         />
       )}
@@ -120,10 +120,10 @@ const displayPerimeter = calibrated
           key={index}
           x={point.x}
           y={point.y}
-          radius={6}
+          radius={3}
           fill="#ef4444"
           stroke="white"
-          strokeWidth={2}
+          strokeWidth={1}
           draggable={closed}
           onDragStart={(e) => {
             e.cancelBubble = true;

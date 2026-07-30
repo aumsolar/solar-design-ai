@@ -10,6 +10,7 @@ export default function UploadBox() {
   const [fileName, setFileName] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [selectedImage, setSelectedImage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleFileChange = async (
     event: React.ChangeEvent<HTMLInputElement>
@@ -19,27 +20,50 @@ export default function UploadBox() {
     if (!file) return;
 
     setFileName(file.name);
+    setErrorMessage("");
 
     const formData = new FormData();
     formData.append("file", file);
 
-    const response = await fetch("http://127.0.0.1:8000/upload", {
-      method: "POST",
-      body: formData,
-    });
+    try {
+      console.log("เริ่มอัปโหลดไฟล์:", file.name);
 
-    const result = await response.json();
+      const response = await fetch("http://127.0.0.1:8000/upload", {
+        method: "POST",
+        body: formData,
+      });
 
-    console.log(result);
+      console.log("ได้รับ response กลับมา, status:", response.status);
 
-    const imageList = result.images.map(
-      (img: string) => "http://127.0.0.1:8000/" + img
-    );
+      if (!response.ok) {
+        const text = await response.text();
+        console.error("Backend ตอบ error:", response.status, text);
+        setErrorMessage(
+          `Backend ตอบ error (status ${response.status}): ${text}`
+        );
+        return;
+      }
 
-    setImages(imageList);
+      const result = await response.json();
 
-    if (imageList.length > 0) {
-      setSelectedImage(imageList[0]);
+      console.log("ผลลัพธ์จาก backend:", result);
+
+      const imageList = result.images.map(
+        (img: string) => "http://127.0.0.1:8000/" + img
+      );
+
+      setImages(imageList);
+
+      if (imageList.length > 0) {
+        setSelectedImage(imageList[0]);
+      }
+    } catch (error) {
+      console.error("เกิด error ตอนอัปโหลด:", error);
+      setErrorMessage(
+        `เกิดข้อผิดพลาด: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      );
     }
   };
 
@@ -57,6 +81,12 @@ export default function UploadBox() {
           fileName={fileName}
           onSelect={handleFileChange}
         />
+
+        {errorMessage && (
+          <div className="mt-4 rounded-lg border border-red-300 bg-red-50 p-4 text-red-700">
+            {errorMessage}
+          </div>
+        )}
 
       </div>
 

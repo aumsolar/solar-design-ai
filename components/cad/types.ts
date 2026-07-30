@@ -25,7 +25,7 @@ export interface SolarPanel {
   width: number;
   height: number;
 
-  rotation: 0 | 90;
+  rotation: number;
 
   selected: boolean;
   selecting?: boolean;

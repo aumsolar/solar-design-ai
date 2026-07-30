@@ -15,20 +15,20 @@ export default function UploadPanel({
       <p className="text-6xl">📄</p>
 
       <p className="mt-4 text-xl font-semibold">
-        Drag & Drop PDF Here
+        Drag & Drop PDF or Image Here
       </p>
 
       <p className="text-gray-500">
-        or click below
+        or click below (.pdf, .jpg, .png)
       </p>
 
       <label className="mt-6 cursor-pointer rounded-lg bg-blue-600 px-6 py-3 text-white hover:bg-blue-700">
 
-        Select PDF
+        Select File
 
         <input
           type="file"
-          accept=".pdf"
+          accept=".pdf,.jpg,.jpeg,.png"
           className="hidden"
           onChange={onSelect}
         />
