@@ -15,6 +15,7 @@ import ViewerToolbar from "./ViewerToolbar";
 import GridLayer from "./GridLayer";
 import PolygonLayer from "./PolygonLayer";
 import PanelLayer from "./PanelLayer";
+import CalibrationLayer from "./CalibrationLayer";
 import MouseCoordinates from "./MouseCoordinates";
 
 import { useViewerStore } from "./store/viewerStore";
@@ -306,20 +307,22 @@ const hasSelection = panels.some((panel) => panel.selected);
     addCalibrationPoint(point);
 
     if (calibrationPoints.length === 1) {
-      const input = prompt("ระยะจริง (เมตร)");
+      setTimeout(() => {
+        const input = prompt("ระยะจริง (เมตร)");
 
-      if (!input) return;
+        if (!input) return;
 
-      const meter = Number(input);
+        const meter = Number(input);
 
-      if (isNaN(meter) || meter <= 0) {
-        alert("กรุณาใส่ตัวเลข");
-        return;
-      }
+        if (isNaN(meter) || meter <= 0) {
+          alert("กรุณาใส่ตัวเลข");
+          return;
+        }
 
-      finishCalibration(meter);
+        finishCalibration(meter);
 
-      alert("Calibration สำเร็จ");
+        alert("Calibration สำเร็จ");
+      }, 50);
     }
 
     return;
@@ -642,6 +645,10 @@ const hasSelection = panels.some((panel) => panel.selected);
   onPanelMove={movePanel}
   onPanelsTransformEnd={updatePanelsTransform}
 />
+
+        <CalibrationLayer
+          points={calibrating ? calibrationPoints : []}
+        />
 
         <Layer>
           {measurePoints.length >= 1 && (

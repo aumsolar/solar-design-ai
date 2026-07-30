@@ -25,15 +25,15 @@ export default function CalibrationLayer({
               points[1].y,
             ]}
             stroke="#f59e0b"
-            strokeWidth={3}
-            dash={[10, 8]}
+            strokeWidth={1}
+            dash={[6, 4]}
           />
 
           <Text
             x={midpoint(points[0], points[1]).x - 40}
-            y={midpoint(points[0], points[1]).y - 25}
+            y={midpoint(points[0], points[1]).y - 20}
             text="Calibration"
-            fontSize={18}
+            fontSize={13}
             fontStyle="bold"
             fill="#f59e0b"
           />
@@ -45,10 +45,10 @@ export default function CalibrationLayer({
           key={index}
           x={point.x}
           y={point.y}
-          radius={7}
+          radius={3}
           fill="#f59e0b"
           stroke="white"
-          strokeWidth={2}
+          strokeWidth={0.75}
         />
       ))}
     </Layer>
